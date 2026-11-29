@@ -15,9 +15,16 @@ DELIVERY_FEE = 4000
 PUBLIC_FIELDS = ("id", "name", "description", "category", "image", "price_paise", "available", "featured", "rating_tenths")
 
 
+GST_COMPONENT_BPS = 250
+
+
+def line_tax(amount):
+    return (amount * GST_COMPONENT_BPS + 5000) // 10000
+
+
 def public_item(item):
     item = document(item)
-    return {key: item.get(key) for key in PUBLIC_FIELDS}
+    return {**{key: item.get(key) for key in PUBLIC_FIELDS}, "gst_paise": 2 * line_tax(item["price_paise"])}
 
 
 def current_cart():
@@ -37,6 +44,8 @@ def cart_view():
         item = items.get(item_id)
         price = item["price_paise"] if item else selection["price_paise"]
         available = bool(item and item["available"] and not item.get("deleted"))
+        amount = price * selection["quantity"] if available else 0
+        component = line_tax(amount)
         lines.append({
             "id": item_id,
             "name": item["name"] if item else "Removed menu item",
@@ -45,15 +54,18 @@ def cart_view():
             "price_paise": price,
             "previous_price_paise": selection["price_paise"],
             "available": available,
-            "line_total_paise": price * selection["quantity"] if available else 0,
+            "line_total_paise": amount, "cgst_paise": component, "sgst_paise": component,
             "changed": not available or price != selection["price_paise"],
         })
     quote = [[line["id"], line["quantity"], line["price_paise"], line["available"]] for line in sorted(lines, key=lambda line: line["id"])]
-    key = hashlib.sha256(json.dumps([session.get("cart_id"), quote], separators=(",", ":")).encode()).hexdigest()
+    key = hashlib.sha256(json.dumps([session.get("cart_id"), quote, GST_COMPONENT_BPS], separators=(",", ":")).encode()).hexdigest()
     return {
         "items": lines,
         "count": sum(line["quantity"] for line in lines),
         "subtotal_paise": sum(line["line_total_paise"] for line in lines),
+        "cgst_paise": sum(line["cgst_paise"] for line in lines),
+        "sgst_paise": sum(line["sgst_paise"] for line in lines),
+        "gst_component_bps": GST_COMPONENT_BPS,
         "has_changes": any(line["changed"] for line in lines),
         "checkout_key": key,
         "delivery_fee_paise": DELIVERY_FEE,

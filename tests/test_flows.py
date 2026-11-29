@@ -111,7 +111,7 @@ def test_cart_checkout_account_history_and_order_ownership(app, database):
     order_response = customer.order(cart, mode="delivery", address=address, total_paise=1, payment_method="upi_qr")
     assert order_response.status_code == 201, order_response.json
     order = order_response.json
-    assert order["total_paise"] == 25900
+    assert order["total_paise"] == 26996
     assert order["address"] == address
     assert order["payment_status"] == "pending"
     assert order["payment_method"] == "upi_qr"
@@ -276,7 +276,7 @@ def test_razorpay_mock_capture_retry_and_webhook_replay(database, monkeypatch):
     assert result.status_code == 200, result.json
     assert result.json["checkout"]["order_id"] == provider_order
     assert result.json["checkout"]["config"]["display"]["blocks"]["nirvana_upi"]["instruments"] == [{"method": "upi"}]
-    assert len(attempts) == 1 and attempts[0]["amount"] == 21900
+    assert len(attempts) == 1 and attempts[0]["amount"] == 22996
     assert customer.write(path + "/notice", {"event": "canceled"}).json["payment_status"] == "canceled"
     assert customer.write(path + "/start").json["checkout"]["order_id"] == provider_order
     assert len(attempts) == 1
@@ -376,15 +376,15 @@ def test_standard_checkout_snapshot_and_lost_gateway_response(database, monkeypa
     ref = saved["id"]
     path = "/api/orders/" + ref + "/payment/"
     assert saved["payment_method"] == "online" and saved["payment_status"] == "pending"
-    assert saved["address"] == "" and saved["total_paise"] == 43800 and saved["currency"] == "INR"
+    assert saved["address"] == "" and saved["total_paise"] == 45990 and saved["currency"] == "INR"
     database.menu.update_one({"_id": "chicken-biryani"}, {"$set": {"name": "Revised dish", "price_paise": 29900}})
     item = buyer.get("/api/orders/" + ref).json["items"][0]
     assert (item["name"], item["price_paise"], item["quantity"], item["line_total_paise"]) == ("Dum Biryani", 21900, 2, 43800)
 
-    gateway = {"id": "order_StoredAtProvider", "receipt": ref, "amount": 43800, "currency": "INR"}
+    gateway = {"id": "order_StoredAtProvider", "receipt": ref, "amount": 45990, "currency": "INR"}
     attempts = []
     payment = {"id": "pay_CardCaptured", "order_id": gateway["id"], "method": "card",
-               "amount": 43800, "currency": "INR", "status": "captured", "captured": False}
+               "amount": 45990, "currency": "INR", "status": "captured", "captured": False}
 
     def provider(method, route, **kwargs):
         if method == "POST":
@@ -405,7 +405,7 @@ def test_standard_checkout_snapshot_and_lost_gateway_response(database, monkeypa
     # Expire the test lease without sleeping.
     database.orders.update_one({"_id": ref}, {"$unset": {"gateway_lock_until": ""}})
     checkout = buyer.write(path + "start").json["checkout"]
-    assert checkout["order_id"] == gateway["id"] and checkout["amount"] == 43800
+    assert checkout["order_id"] == gateway["id"] and checkout["amount"] == 45990
     assert "config" not in checkout and len(attempts) == 1
     fields = {"razorpay_order_id": gateway["id"], "razorpay_payment_id": payment["id"],
               "razorpay_signature": signature("fake-checkout-secret", f"{gateway['id']}|{payment['id']}".encode())}
@@ -494,3 +494,28 @@ def test_concurrent_payment_start_and_capture_notifications(database, monkeypatc
         assert [job.result().status_code for job in results] == [200, 200, 200]
     assert database.orders.count_documents({}) == database.orders.count_documents({"_id": ref, "payment_status": "paid"}) == 1
     assert database.webhook_events.count_documents({}) == 1
+
+
+@pytest.mark.parametrize("mode", ["disabled", "razorpay"])
+def test_screenshot_cart_and_cash_checkout(database, mode):
+    app = make_app(database, mode)
+    buyer, staff = Browser(app), Browser(app)
+    buyer.register()
+    buyer.cart()
+    buyer.cart()
+    buyer.cart("dragon-chicken")
+    cart = buyer.cart("gulab-jamun")
+    assert (cart["subtotal_paise"], cart["cgst_paise"], cart["sgst_paise"]) == (88800, 2220, 2220)
+    assert buyer.order(cart, payment_method="cod").status_code == 400
+    delivery = {"mode": "delivery", "payment_method": "cod", "address": "12 Test Road, Huzurabad"}
+    order = buyer.order(cart, **delivery).json
+    assert order["total_paise"] == 97240
+    assert (order["payment_status"], order["fulfillment_status"]) == ("cash_due", "received")
+    assert buyer.order(cart, **delivery).json["id"] == order["id"]
+    assert buyer.write("/api" + order["status_url"] + "/payment/start").status_code == 409
+    staff.admin_login()
+    path = "/api/admin/orders/" + order["id"]
+    for stage in ("preparing", "out_for_delivery"):
+        assert staff.write(path, {"status": stage}, "PATCH").json["payment_status"] == "cash_due"
+    assert staff.write(path, {"status": "completed"}, "PATCH").status_code == 409
+    assert staff.write(path, {"status": "completed", "cash_collected": True}, "PATCH").json["payment_status"] == "paid"

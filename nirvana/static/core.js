@@ -155,13 +155,13 @@ export function numeric(value) {
   return value.trim() ? Number(value) : NaN
 }
 const labels = {
-  pending: 'Pending', paid: 'Paid', failed: 'Failed', canceled: 'Canceled',
+  cash_due: 'Cash due on delivery', pending: 'Pending', paid: 'Paid', failed: 'Failed', canceled: 'Canceled',
   awaiting_payment: 'Awaiting payment', received: 'Received', preparing: 'Preparing',
   ready_for_pickup: 'Ready for pickup', out_for_delivery: 'Out for delivery',
   completed: 'Completed', confirmed: 'Confirmed',
 }
 export const label = value => labels[value] ?? value
-export const paymentMethodLabel = method => method === 'upi_qr' ? 'UPI QR' : method === 'upi' ? 'UPI' : 'Online payment'
+export const paymentMethodLabel = method => method === 'cod' ? 'Cash on delivery' : method === 'upi_qr' ? 'UPI QR' : method === 'upi' ? 'UPI' : 'Online payment'
 export function badge(status, prefix = '') {
   const colors = { paid: 'good', confirmed: 'good', completed: 'good', failed: 'bad', canceled: 'bad', pending: 'wait' }
   return `<span class="badge ${colors[status] ?? ''}">${esc(prefix + label(status))}</span>`

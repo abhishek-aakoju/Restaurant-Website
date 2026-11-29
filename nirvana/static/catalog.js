@@ -27,7 +27,7 @@ function dishCard(item) {
       <div class="dish-meta"><span class="dish-tag">${esc(item.category)}</span>${dishRating(item)}</div>
       <h3><a href="${href}">${esc(item.name)}</a></h3>
       <p>${esc(item.description)}</p>
-      <div class="dish-footer"><div><span class="price">${money(item.price_paise)}</span><small class="stock">${item.available ? 'Available' : 'Sold out'}</small></div>
+      <div class="dish-footer"><div><span class="price">${money(item.price_paise)}</span>${item.gst_paise != null ? `<small class="stock">+ ${money(item.gst_paise)} GST</small>` : ''}<small class="stock">${item.available ? 'Available' : 'Sold out'}</small></div>
         <button class="btn secondary" type="button" data-add="${esc(item.id)}" aria-label="${item.available ? 'Add ' + esc(item.name) + ' to cart' : esc(item.name) + ' unavailable'}" ${item.available ? '' : 'disabled'}>
           ${item.available ? '+ Add' : 'Unavailable'}
         </button>
@@ -105,10 +105,15 @@ export async function showDish() {
   wireAddButton(detail, () => item)
 }
 
-export function totals(subtotal, deliveryFee = 0) {
+export function totals(bill, deliveryFee = 0) {
+  const subtotal = bill.subtotal_paise
+  const tax = (bill.cgst_paise ?? 0) + (bill.sgst_paise ?? 0)
+  const rate = (bill.gst_component_bps ?? 0) / 100
   return `<div class="summary-line"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+    ${bill.gst_component_bps == null ? '' : `<div class="summary-line"><span>CGST (${rate}%)</span><span>${money(bill.cgst_paise)}</span></div>
+    <div class="summary-line"><span>SGST (${rate}%)</span><span>${money(bill.sgst_paise)}</span></div>`}
     ${deliveryFee ? `<div class="summary-line"><span>Delivery</span><span>${money(deliveryFee)}</span></div>` : ''}
-    <div class="summary-line summary-total"><span>Total</span><span class="price">${money(subtotal + deliveryFee)}</span></div>`
+    <div class="summary-line summary-total"><span>Total</span><span class="price">${money(bill.total_paise ?? (subtotal + tax + deliveryFee))}</span></div>`
 }
 
 function cartRow(item) {
@@ -140,7 +145,7 @@ export function showCart() {
     </div>` : ''
     view.innerHTML = `<div class="two-column"><div class="panel">
        <h2>Selected dishes</h2>${review}${cart.items.map(cartRow).join('')}
-       </div><aside class="panel summary-panel"><h2>Order summary</h2>${totals(cart.subtotal_paise)}
+       </div><aside class="panel summary-panel"><h2>Order summary</h2>${totals(cart)}
        <p class="field-help">Choose pickup or delivery at checkout.</p>
        ${cart.has_changes ? '<button class="btn primary" type="button" disabled>Checkout</button>'
          : '<a class="btn primary" href="/checkout">Checkout</a>'}</aside></div>`

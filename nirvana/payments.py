@@ -42,6 +42,8 @@ def razorpay(method, path, **kwargs):
 
 def payment_order(ref, expected=None):
     order = lookup(ref, allow_admin=False)
+    if order["payment_mode"] == "cod":
+        raise ApiError("This order is payable in cash.", 409)
     if order["payment_mode"] != current_app.config["PAYMENT_MODE"] or (
         expected and order["payment_mode"] != expected
     ):

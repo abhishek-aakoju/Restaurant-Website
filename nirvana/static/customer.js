@@ -121,12 +121,10 @@ export function showCheckout() {
   const address = $('#delivery-address')
   const cart = state.cart
   const payMode = state.session.payment_mode
-  if (!cart.items.length || cart.has_changes || payMode === 'disabled') {
+  if (!cart.items.length || cart.has_changes) {
     summary.outerHTML = !cart.items.length
       ? empty('Your cart is empty', 'Add dishes before starting checkout.', '/menu', 'Browse menu')
-      : cart.has_changes
-        ? empty('Review the menu changes', 'Some dishes changed price or availability.', '/cart', 'Review cart')
-        : empty('Online payment is unavailable', 'Your dishes are saved in the cart.', '/cart', 'Return to cart')
+      : empty('Review the menu changes', 'Some dishes changed price or availability.', '/cart', 'Review cart')
     return
   }
   const preview = payMode === 'preview'
@@ -134,15 +132,32 @@ export function showCheckout() {
     $('.payment-field', form).hidden = true
     $('button[type=submit]', form).textContent = 'Save preview order'
   }
+  const offline = payMode === 'disabled'
+  const cash = form.querySelector('[value="cod"]')
+  if (state.session.is_sites) cash.closest('label').hidden = true
+  if (offline) {
+    form.elements.mode.value = 'delivery'
+    cash.checked = true
+    for (const input of form.elements.payment_method) input.disabled = input !== cash
+  }
   function updateSummary() {
     const delivery = form.elements.mode.value === 'delivery'
+    cash.disabled = !delivery
+    if (!delivery && cash.checked) {
+      cash.checked = false
+      if (!offline) form.elements.payment_method.value = 'online'
+    }
+    if (offline && delivery) cash.checked = true
+    const button = form.querySelector('button[type=submit]')
+    button.disabled = offline && !delivery
+    button.textContent = cash.checked ? 'Place cash order' : preview ? 'Save preview order' : 'Continue to payment'
     address.hidden = !delivery
     form.elements.address.disabled = !delivery
     form.elements.address.required = delivery
     const method = paymentMethodLabel(form.elements.payment_method.value)
     summary.innerHTML = `<h2>Order summary</h2>${itemSummary(cart.items)}
-      ${totals(cart.subtotal_paise, delivery ? cart.delivery_fee_paise : 0)}
-      <p class="field-help">${preview ? 'Preview only · orders stay unpaid here.' :
+      ${totals(cart, delivery ? cart.delivery_fee_paise : 0)}
+      <p class="field-help">${cash.checked ? 'Pay the full total in cash on delivery.' : offline ? 'Choose delivery to pay in cash. Online payments are paused.' : preview ? 'Preview only · orders stay unpaid here.' :
         method + (payMode === 'demo' ? ' · Local simulation. No money is charged.' : ' · Razorpay Test Mode')}</p>`
   }
   form.hidden = false
@@ -196,6 +211,8 @@ function loadRazorpay() {
 }
 
 function orderButtons(order) {
+  if (order.payment_mode === 'cod') return order.payment_status === 'paid'
+    ? '<p>Cash collected.</p>' : '<p>Order confirmed. Pay in cash on delivery.</p>'
   if (order.payment_status === 'paid' || !state.session.customer) return ''
   if (state.session.payment_mode === 'preview') {
     return '<p class="notice neutral">This private preview saves orders with payment pending. Use the Flask app for test payments.</p>'
@@ -247,7 +264,7 @@ export async function showOrder() {
         ${order.payment_status === 'paid' && order.payment_mode === 'demo' ? '<p class="field-help">Paid in simulation.</p>' : ''}
         ${orderButtons(order)}
       </article>
-      <aside class="panel summary-panel"><h2>Order items</h2>${itemSummary(order.items)}${totals(order.subtotal_paise, order.delivery_fee_paise)}</aside>
+      <aside class="panel summary-panel"><h2>Order items</h2>${itemSummary(order.items)}${totals(order, order.delivery_fee_paise)}</aside>
     </div>`
   }
   function update(next, note) {

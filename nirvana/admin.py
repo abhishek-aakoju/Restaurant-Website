@@ -148,7 +148,8 @@ def cancel_booking(ref):
 
 
 def next_status(order):
-    if order["payment_status"] != "paid":
+    cash_due = order.get("payment_mode") == "cod" and order["payment_status"] == "cash_due"
+    if order["payment_status"] != "paid" and not cash_due:
         return None
     return {
         "received": "preparing",
@@ -177,9 +178,14 @@ def update_order(ref):
     target = next_status(order)
     if not target or body().get("status") != target:
         raise ApiError("That fulfillment transition is unavailable.", 409)
+    changes = {"fulfillment_status": target, "updated_at": now_iso()}
+    if order.get("payment_mode") == "cod" and target == "completed":
+        if body().get("cash_collected") is not True:
+            raise ApiError("Confirm cash collection before completing delivery.", 409)
+        changes.update(payment_status="paid", paid_at=changes["updated_at"])
     result = db().orders.find_one_and_update({
-        "_id": ref, "payment_status": "paid", "fulfillment_status": order["fulfillment_status"],
-    }, {"$set": {"fulfillment_status": target, "updated_at": now_iso()}},
+        "_id": ref, "payment_status": order["payment_status"], "fulfillment_status": order["fulfillment_status"],
+    }, {"$set": changes},
         return_document=ReturnDocument.AFTER)
     if not result:
         raise ApiError("The order changed. Reload the order before trying again.", 409)

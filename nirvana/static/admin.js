@@ -134,7 +134,7 @@ function paintOrders(view, response, refresh) {
   const groups = [
     ['all', 'All orders', () => true],
     ['unpaid', 'Unpaid', order => order.payment_status !== 'paid'],
-    ['active', 'In progress', order => order.payment_status === 'paid' && order.fulfillment_status !== 'completed'],
+    ['active', 'In progress', order => ['paid', 'cash_due'].includes(order.payment_status) && order.fulfillment_status !== 'completed'],
     ['completed', 'Completed', order => order.fulfillment_status === 'completed'],
   ]
   const cohorts = groups.map(([id, name, match]) => ({ id, name, items: response.items.filter(match) }))
@@ -152,9 +152,9 @@ function paintOrders(view, response, refresh) {
       <div class="badges">${badge(order.payment_status, 'Payment · ')}${badge(order.fulfillment_status, 'Order · ')}</div>
       <details><summary>Customer and payment details</summary>
         <p>${esc(order.phone)}${order.address ? ' · ' + esc(order.address) : ''}</p>
-        <p class="field-help">${paymentMethodLabel(order.payment_method)} · ${order.payment_mode === 'preview' ? 'Unpaid preview order' : order.payment_mode === 'demo' ? 'Simulated payment' : 'Razorpay Test Mode'}</p>
+        <p class="field-help">${paymentMethodLabel(order.payment_method)} · ${order.payment_mode === 'cod' ? (order.payment_status === 'paid' ? 'Cash collected' : 'Collect cash at delivery') : order.payment_mode === 'preview' ? 'Unpaid preview order' : order.payment_mode === 'demo' ? 'Simulated payment' : 'Razorpay Test Mode'}</p>
       </details>
-      ${order.next_status ? `<div class="actions"><button type="button" class="btn primary" data-order="${esc(order.id)}" data-status="${esc(order.next_status)}">Mark ${esc(label(order.next_status).toLowerCase())}</button></div>` : ''}
+      ${order.next_status ? `<div class="actions"><button type="button" class="btn primary" data-order="${esc(order.id)}" data-status="${esc(order.next_status)}" ${order.payment_status === 'cash_due' && order.next_status === 'completed' ? 'data-collect' : ''}>${order.payment_status === 'cash_due' && order.next_status === 'completed' ? 'Confirm cash collected &amp; complete' : 'Mark ' + esc(label(order.next_status).toLowerCase())}</button></div>` : ''}
     </article>`).join('')}</div>` : empty('No orders here', response.items.length ? 'Choose another filter to see other orders.' : 'Placed orders will appear here, including unpaid orders.')
   view.innerHTML = filters + list
   view.querySelectorAll('[data-order-filter]').forEach(button => button.addEventListener('click', () => {
@@ -163,7 +163,7 @@ function paintOrders(view, response, refresh) {
     view.querySelector(`[data-order-filter="${orderFilter}"]`)?.focus()
   }))
   view.querySelectorAll('[data-order]').forEach(button => button.addEventListener('click', () => busy(button, async () => {
-    await send('/orders/' + encodeURIComponent(button.dataset.order), 'PATCH', { status: button.dataset.status })
+    await send('/orders/' + encodeURIComponent(button.dataset.order), 'PATCH', { status: button.dataset.status, cash_collected: button.hasAttribute('data-collect') })
     toast('Order status updated.')
     await refresh()
   })))
