@@ -1,0 +1,10 @@
+{
+  "name": "nirvana-restaurant-sites-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/preview.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "test": "node --test tests/worker.test.mjs"
+  }
+}

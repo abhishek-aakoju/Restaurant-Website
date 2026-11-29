@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore Nirvana Restro’s menu in Huzurabad, reserve a table, or order for pickup and delivery.">
+  <title>{{ title }} · Nirvana Restaurant</title>
+  <link rel="icon" href="/static/images/nirvana-restro-logo.webp" type="image/webp">
+  {% set ui_assets = "/static/v5" if is_sites else "/static" %}
+  <link rel="preload" href="/static/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ ui_assets }}/styles.css">
+  <script type="module" src="{{ ui_assets }}/app.js"></script>
+</head>
+<body data-page="{{ page }}"{% if is_sites %} data-hosted="true"{% endif %}>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/" aria-label="Nirvana Restaurant home">
+        <span class="brand-flower" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-type">Nirvana<span>Restaurant</span></span>
+      </a>
+      <button type="button" id="nav-toggle" class="icon-btn mobile-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Toggle navigation"><span class="menu-lines" aria-hidden="true"></span></button>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="/" {% if page == "home" %}aria-current="page"{% endif %}>Home</a>
+        <a href="/menu" {% if page == "menu" %}aria-current="page"{% endif %}>Menu</a>
+        <a href="/booking" {% if page == "booking" %}aria-current="page"{% endif %}>Book a table</a>
+        <a href="/about" {% if page == "about" %}aria-current="page"{% endif %}>About</a>
+        <span class="account-links" id="account-nav">
+          {% if signed_in_staff %}<a href="/admin">Dashboard</a><button type="button" class="text-button" id="staff-nav-logout">Log out</button>
+          {% elif signed_in_customer %}<a href="/orders">My orders</a><button type="button" class="text-button" id="logout">Log out</button>
+          {% else %}<a href="/login">Log in</a><a href="/register">Sign up</a>{% endif %}
+        </span>
+      </nav>
+      <a class="btn btn-cart" href="/cart" aria-label="Cart" {% if page == "cart" %}aria-current="page"{% endif %}>
+        <span class="icon bag-icon" aria-hidden="true"></span><span>Cart</span><span id="cart-count" class="cart-count">{{ initial_count|default(0) }}</span>
+      </a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">{% block body %}{% endblock %}</main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="/" aria-label="Nirvana Restaurant home">
+        <span class="brand-flower" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-type">Nirvana<span>Restaurant</span></span>
+      </a>
+      <p>Open daily · 12:00 PM–10:30 PM IST</p>
+      <div class="footer-links"><a href="/services">Services</a><a href="/contacts" {% if page == "contacts" %}aria-current="page"{% endif %}>Contact</a><a href="/admin">Admin portal</a></div>
+    </div>
+  </footer>
+  <div id="toast" class="toast" aria-live="polite" role="status" hidden></div>
+  <noscript><div class="notice">Enable JavaScript to browse the live menu and use reservations and checkout.</div></noscript>
+</body>
+</html>

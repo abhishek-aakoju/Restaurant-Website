@@ -1,0 +1,338 @@
+{
+  "menu": [
+    {
+      "id": "tomato-soup",
+      "name": "Tomato Soup",
+      "category": "Soups",
+      "description": "A smooth, tangy tomato soup served warm.",
+      "price_paise": 12000,
+      "image": "/static/images/original-tomato-soup.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 40
+    },
+    {
+      "id": "veg-soup",
+      "name": "Veg Soup",
+      "category": "Soups",
+      "description": "Mixed vegetables simmered in a light, flavourful broth.",
+      "price_paise": 8000,
+      "image": "/static/images/original-veg-soup.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 50
+    },
+    {
+      "id": "chicken-soup",
+      "name": "Chicken Soup",
+      "category": "Soups",
+      "description": "Warm chicken broth with tender pieces of chicken and vegetables.",
+      "price_paise": 15000,
+      "image": "/static/images/original-chicken-soup.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 40
+    },
+    {
+      "id": "special-chicken-biryani",
+      "name": "Special Chicken Biryani",
+      "category": "Biryani",
+      "description": "Marinated chicken layered with fragrant basmati rice and aromatic spices.",
+      "price_paise": 20000,
+      "image": "/static/images/original-special-chicken-biryani.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 40
+    },
+    {
+      "id": "chicken-biryani",
+      "name": "Dum Biryani",
+      "category": "Biryani",
+      "description": "Marinated chicken and fragrant basmati rice sealed together and slow-cooked with spices and herbs.",
+      "price_paise": 21900,
+      "image": "/static/images/original-chicken-biryani.webp",
+      "available": true,
+      "featured": 2,
+      "rating_tenths": 50
+    },
+    {
+      "id": "egg-biryani",
+      "name": "Egg Biryani",
+      "category": "Biryani",
+      "description": "Boiled eggs cooked with fragrant basmati rice and a blend of warming spices.",
+      "price_paise": 12000,
+      "image": "/static/images/original-egg-biryani.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 40
+    },
+    {
+      "id": "mutton-biryani",
+      "name": "Mutton Biryani",
+      "category": "Biryani",
+      "description": "Tender marinated mutton layered with fragrant basmati rice and whole spices.",
+      "price_paise": 26000,
+      "image": "/static/images/original-mutton-biryani.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 50
+    },
+    {
+      "id": "prawns-biryani",
+      "name": "Prawns Biryani",
+      "category": "Biryani",
+      "description": "Spiced prawns layered with basmati rice, herbs and aromatic spices.",
+      "price_paise": 30000,
+      "image": "/static/images/original-prawns-biryani.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 50
+    },
+    {
+      "id": "veg-biryani",
+      "name": "Veg Biryani",
+      "category": "Biryani",
+      "description": "Basmati rice cooked with mixed vegetables and aromatic spices.",
+      "price_paise": 20000,
+      "image": "/static/images/original-veg-biryani.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 40
+    },
+    {
+      "id": "paneer-biryani",
+      "name": "Paneer Biryani",
+      "category": "Biryani",
+      "description": "Marinated paneer cubes layered with aromatic basmati rice and spices.",
+      "price_paise": 22000,
+      "image": "/static/images/original-paneer-biryani.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 50
+    },
+    {
+      "id": "mushroom-biryani",
+      "name": "Mushroom Biryani",
+      "category": "Biryani",
+      "description": "Earthy mushrooms cooked with fragrant basmati rice and warming spices.",
+      "price_paise": 11000,
+      "image": "/static/images/original-mushroom-biryani.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 40
+    },
+    {
+      "id": "chocolate-strawberry-crumble",
+      "name": "Chocolate Strawberry Crumble",
+      "category": "Desserts",
+      "description": "Sweet strawberries topped with a warm, fudgy chocolate crumble.",
+      "price_paise": 15000,
+      "image": "/static/images/original-chocolate-strawberry-crumble.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 40
+    },
+    {
+      "id": "red-velvet-cake",
+      "name": "Red Velvet Cake",
+      "category": "Desserts",
+      "description": "A slice of soft red velvet cake layered with cream cheese frosting.",
+      "price_paise": 16000,
+      "image": "/static/images/original-red-velvet-cake.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 50
+    },
+    {
+      "id": "gulab-jamun",
+      "name": "Gulab Jamun",
+      "category": "Desserts",
+      "description": "Soft, golden milk dumplings soaked in fragrant rose-flavoured syrup.",
+      "price_paise": 15000,
+      "image": "/static/images/original-gulab-jamun.webp",
+      "available": true,
+      "featured": 3,
+      "rating_tenths": 40
+    },
+    {
+      "id": "dragon-chicken",
+      "name": "Dragon Chicken",
+      "category": "Starters",
+      "description": "Crispy chicken strips tossed in a sweet and spicy Indo-Chinese sauce with vegetables and cashews.",
+      "price_paise": 30000,
+      "image": "/static/images/original-dragon-chicken.webp",
+      "available": true,
+      "featured": 1,
+      "rating_tenths": 50
+    },
+    {
+      "id": "paneer-tikka",
+      "name": "Paneer Tikka",
+      "category": "Starters",
+      "description": "Grilled paneer cubes with peppers and onions, served with mint chutney.",
+      "price_paise": 16000,
+      "image": "/static/images/original-paneer-tikka.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 40
+    },
+    {
+      "id": "veg-kabab",
+      "name": "Veg Kabab",
+      "category": "Starters",
+      "description": "Savoury patties made with vegetables, herbs and spices.",
+      "price_paise": 25000,
+      "image": "/static/images/original-veg-kabab.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": 50
+    },
+    {
+      "id": "mango-lassi",
+      "name": "Mango Lassi",
+      "category": "Drinks",
+      "description": "Chilled mango and yogurt, lightly sweetened and blended until silky.",
+      "price_paise": 12900,
+      "image": "/static/images/mango-lassi.webp",
+      "available": true,
+      "featured": 0,
+      "rating_tenths": null
+    }
+  ],
+  "tables": [
+    {
+      "id": "t1",
+      "name": "Table 1",
+      "capacity": 2,
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Table 2",
+      "capacity": 2,
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Table 3",
+      "capacity": 4,
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Table 4",
+      "capacity": 4,
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Table 5",
+      "capacity": 6,
+      "active": true
+    },
+    {
+      "id": "t6",
+      "name": "Table 6",
+      "capacity": 8,
+      "active": true
+    },
+    {
+      "id": "t7",
+      "name": "Table 7",
+      "capacity": 12,
+      "active": true
+    }
+  ],
+  "hours_slots": [
+    "12:00",
+    "13:30",
+    "15:00",
+    "16:30",
+    "18:00",
+    "19:30",
+    "21:00"
+  ],
+  "enabled_slots": [
+    "12:00",
+    "13:30",
+    "15:00",
+    "18:00",
+    "19:30",
+    "21:00"
+  ],
+  "previous_preview_menu": [
+    {
+      "id": "chicken-tikka",
+      "name": "Tandoori Chicken Tikka",
+      "category": "Starters",
+      "description": "Charred pieces of chicken with a tandoor spice marinade, lemon and mint chutney.",
+      "price_paise": 27900,
+      "image": "/static/images/chicken-tikka.webp",
+      "available": true,
+      "featured": 1
+    },
+    {
+      "id": "chicken-biryani",
+      "name": "Hyderabadi Dum Biryani",
+      "category": "Biryani",
+      "description": "Saffron basmati and spiced chicken, slow-cooked together and served with cooling raita.",
+      "price_paise": 34900,
+      "image": "/static/images/chicken-biryani.webp",
+      "available": true,
+      "featured": 2
+    },
+    {
+      "id": "gulab-jamun",
+      "name": "Gulab Jamun",
+      "category": "Desserts",
+      "description": "Soft milk dumplings soaked in cardamom syrup and finished with pistachios.",
+      "price_paise": 11900,
+      "image": "/static/images/gulab-jamun.webp",
+      "available": true,
+      "featured": 3
+    },
+    {
+      "id": "paneer-tikka",
+      "name": "Paneer Tikka",
+      "category": "Starters",
+      "description": "Tandoor-grilled paneer with peppers, onions and a smoky yogurt marinade.",
+      "price_paise": 24900,
+      "image": "/static/images/paneer-tikka.webp",
+      "available": true,
+      "featured": 0
+    },
+    {
+      "id": "corn-soup",
+      "name": "Sweet Corn Soup",
+      "category": "Soups",
+      "description": "A light vegetable broth with sweet corn, carrots and sliced spring onions.",
+      "price_paise": 13900,
+      "image": "/static/images/corn-soup.webp",
+      "available": true,
+      "featured": 0
+    }
+  ],
+  "legacy_routes": {
+    "/food": "/menu/tomato-soup",
+    "/tomatosoup": "/menu/tomato-soup",
+    "/vegsoup": "/menu/veg-soup",
+    "/chickensoup": "/menu/chicken-soup",
+    "/specialChickenBiryani": "/menu/special-chicken-biryani",
+    "/dum": "/menu/chicken-biryani",
+    "/eggbiryani": "/menu/egg-biryani",
+    "/muttonBiryanii": "/menu/mutton-biryani",
+    "/prawns": "/menu/prawns-biryani",
+    "/vegBiryani": "/menu/veg-biryani",
+    "/paneer": "/menu/paneer-biryani",
+    "/mushroom": "/menu/mushroom-biryani",
+    "/ChocolateStrawberryCrumble": "/menu/chocolate-strawberry-crumble",
+    "/RedVelVetCake": "/menu/red-velvet-cake",
+    "/gulab": "/menu/gulab-jamun",
+    "/dragonChicken": "/menu/dragon-chicken",
+    "/PaneerTikka": "/menu/paneer-tikka",
+    "/veg": "/menu/veg-kabab",
+    "/reserve": "/booking",
+    "/dashboard": "/admin",
+    "/payment": "/checkout"
+  }
+}
