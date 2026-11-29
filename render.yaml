@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: nirvana-restaurant
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m flask --app nirvana seed && exec gunicorn app:app --bind "0.0.0.0:$PORT"
+    healthCheckPath: /
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MONGO_DB
+        value: nirvana_restaurant
+      - key: MONGO_URI
+        sync: false
